@@ -164,6 +164,7 @@ public class MockAiWorker {
                 Map.of("experiments", List.of("pop-delete", "network-latency")),
                 Map.of("url_valid", true, "git_ls_remote", "ok"),
                 Map.of("baseline", "pass", "chaos_round", 1),
+                null,
                 judgeReport,
                 criticFeedback,
                 null,

@@ -23,6 +23,26 @@ import static org.mockito.Mockito.*;
 class ResultQueueConsumerTest {
 
     @Test
+    void configurationCandidatesSurviveResultDeserializationAndPersistence() {
+        when(taskStatusRepository.findById("needs-selection")).thenReturn(Optional.of(queued("needs-selection")));
+        List<Map<String, Object>> candidates = List.of(Map.of(
+                "service", "api",
+                "buildContext", "backend",
+                "recommended", true
+        ));
+
+        consumer.process(Map.of(
+                "request_id", "needs-selection",
+                "status", "error",
+                "configuration_candidates", candidates
+        ));
+
+        ArgumentCaptor<TaskStatus> captor = ArgumentCaptor.forClass(TaskStatus.class);
+        verify(taskStatusRepository).save(captor.capture());
+        assertThat(captor.getValue().aiReports()).containsEntry("configuration_candidates", candidates);
+    }
+
+    @Test
     void refinementRoundsSurviveResultDeserializationAndPersistence() {
         when(taskStatusRepository.findById("refined")).thenReturn(Optional.of(queued("refined")));
         List<Map<String, Object>> rounds = List.of(

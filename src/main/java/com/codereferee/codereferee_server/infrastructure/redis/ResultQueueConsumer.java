@@ -201,6 +201,9 @@ public class ResultQueueConsumer {
         if (msg.executionResult() != null) {
             reports.put("execution_result", msg.executionResult());
         }
+        if (msg.configurationCandidates() != null && !msg.configurationCandidates().isEmpty()) {
+            reports.put("configuration_candidates", msg.configurationCandidates());
+        }
 
         putIfNotEmpty(reports, "judge_report",    msg.judgeReport());
         putIfNotEmpty(reports, "critic_feedback", msg.criticFeedback());

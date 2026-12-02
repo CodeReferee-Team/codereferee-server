@@ -15,6 +15,7 @@ public record SandboxResultMessage(
         @JsonProperty("validation_plan")  Map<String, Object> validationPlan,
         @JsonProperty("preflight_report") Map<String, Object> preflightReport,
         @JsonProperty("execution_result") Map<String, Object> executionResult,
+        @JsonProperty("configuration_candidates") List<Map<String, Object>> configurationCandidates,
         @JsonProperty("judge_report")     Map<String, Object> judgeReport,
         @JsonProperty("critic_feedback")  Map<String, Object> criticFeedback,
         @JsonProperty("refiner_report")   Map<String, Object> refinerReport,
