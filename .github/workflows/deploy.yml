@@ -1,14 +1,16 @@
 name: Deploy BE
 
-# ①BE 인스턴스에 배포한다. Actions 탭에서 Run workflow 를 눌러야 돈다.
-#
-# push 에 걸지 않는 이유: 운영 BE 는 SERVER_TAG=dev 를 보고 있다. dev 는 작업
-# 브랜치라 push 에 걸면 머지하는 족족 운영이 갈아치워진다. 사람이 누를 때만 나간다.
-#
-# 하는 일은 ci.yml 이 ECR 에 올려둔 이미지를 인스턴스가 받아가게 하는 것뿐이다.
-# 실제 작업은 codereferee-infra 의 instances/be/deploy.sh 가 한다. 그 스크립트가
-# infra 레포를 먼저 동기화하므로 설정 변경도 같이 반영된다.
+# CI가 dev 이미지 게시 후 해당 SHA를 전달한다. 수동 배포와 롤백도 지원한다.
+# 실제 배포는 codereferee-infra의 instances/be/deploy.sh에서 처리한다.
 on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      AWS_ROLE_ARN:
+        required: true
   workflow_dispatch:
     inputs:
       tag:

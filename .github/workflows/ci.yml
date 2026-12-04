@@ -10,7 +10,7 @@ on:
 # 같은 PR에 커밋을 연달아 푸시하면 이전 실행을 취소 (러너 시간 절약)
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -109,3 +109,15 @@ jobs:
           echo "${{ steps.ecr.outputs.registry }}/codereferee-server:sha-${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "${{ steps.ecr.outputs.registry }}/codereferee-server:${{ github.ref_name }}" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      tag: sha-${{ github.sha }}
+    secrets:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
